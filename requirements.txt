@@ -1,0 +1,11 @@
+# Core pipeline and robot control (tested on Python 3.14)
+numpy>=2.4
+opencv-python>=5.1
+scipy>=1.18
+scikit-image>=0.26
+mediapipe>=1.2
+matplotlib>=3.10
+pillow>=12.1
+PyYAML>=6.0
+openai>=3.61          # AI line-art step (portrait/ai_portrait.py)
+dynamixel-sdk>=4.0    # robot side only (U2D2 / MX-28AR servos)

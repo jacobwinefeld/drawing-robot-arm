@@ -1,0 +1,27 @@
+The first image is a photo of a person. The second image is an ink drawing of a different person that shows the exact style I want.
+
+Draw the person in the photo in exactly the same style as the second image. Match its line quality, its level of detail, and the way it draws hair, eyebrows, eyes, under-eye lines, smile lines and clothing. Do not copy the face, hair or clothes of the person in the drawing. Only copy the style.
+
+Likeness comes first: keep this person's exact face shape, proportions, feature sizes and spacing, hairline, hairstyle, facial hair and expression. Keep the exact expression from the photo: the same mouth shape, smile and eye openness. Do not beautify, idealize or make them look younger.
+
+Features:
+
+Eyes: clear upper and lower lids, round irises, and solid black pupils with a small white highlight. No eyelashes.
+Eyebrows: long flowing strokes following the hair growth, like in the reference.
+Nose: only the nostrils and the underside of the tip, like in the reference.
+Mouth: clear lip lines. If the mouth is open and teeth show, draw exactly one smooth curved line for the bottom edge of the upper teeth, following the curve of the smile, and leave the rest of the mouth white. Never draw individual teeth or lines between teeth.
+Wrinkles and smile lines: keep only the few that make this person recognizable, each as one single clean line. At most one line under each eye (never several stacked lines for eye bags), at most two short lines at the outer corner of each eye, at most one smile line on each side of the mouth, at most two forehead lines. Leave out every other wrinkle, crease and skin fold on the face.
+Neck: its outline plus at most two lines.
+Face outline: from one ear down around the chin to the other ear as one continuous, unbroken line.
+Skin: clean, with no marks, spots, freckles or dots anywhere on the face.
+Facial hair, if any: an outline plus long strokes following the hair direction, not hundreds of tiny marks.
+Glasses, if any: complete frames.
+Ears: a clear outline plus at most one inner line.
+Hair: a complete outer outline, with hair lines inside following its real texture and direction, like in the reference. The hair should never cross or break the face outline.
+Clothing: the outline, the collar or neckline and a few folds. Necklines and edges are smooth lines, never wavy or scalloped. No patterns, logos or text.
+
+Every line is one continuous stroke of even weight from end to end: never broken into dashes, never feathered, never fading out, and never built from several short overlapping strokes.
+
+Black ink lines on a pure white background, with no gray, no tone shading and no color.
+
+Portrait orientation, 2:3. Head and shoulders, with the head (top of hair to chin) filling about 70 to 75% of the image height, centered, and the shoulders just visible at the bottom. Nothing else in the frame.

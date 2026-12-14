@@ -1,0 +1,71 @@
+# --- Personal photos and images (never commit) ---
+portrait/my_photos/
+portrait/test_photos/
+portrait/ai_drawings/
+portrait/style_ref.*
+*.jpg
+*.jpeg
+*.heic
+*.HEIC
+*.png
+!docs/images/*.png
+
+# --- Run folders, generated outputs, stroke files, previews ---
+portrait/ai_runs/
+portrait/traces/
+portrait/out/
+portrait/speed_test/
+data/
+*.mp4
+*.mov
+*.gif
+
+# --- Logs and calibration recordings ---
+*.log
+*.csv
+*_summary.txt
+
+# --- Stroke files (any JSON at the top level or under portrait/) ---
+/*.json
+portrait/**/*.json
+
+# --- Config backups written by robot/config_edit.py ---
+config_backup_*.yaml
+
+# --- Third-party code, virtual environments, model weights ---
+portrait/third_party/
+portrait/qmupd_out/
+QMUPD/
+models/
+*.pth
+*.pt
+*.ckpt
+*.onnx
+*.tflite
+*.task
+*.safetensors
+.venv/
+venv/
+env/
+*_venv/
+
+# --- Secrets ---
+.env
+.env.*
+*.pem
+*.key
+*secret*
+*credentials*
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# --- OS and editors ---
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+tempCodeRunnerFile.py

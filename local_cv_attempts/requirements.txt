@@ -1,0 +1,4 @@
+# Extra packages for the local CV attempt only (install on top of ../requirements.txt)
+controlnet-aux>=0.0.10   # Informative Drawings line-art model ("lineart" annotator)
+torch>=2.15
+certifi                  # model downloads on python.org macOS builds

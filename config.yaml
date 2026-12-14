@@ -1,0 +1,206 @@
+# DrawingArm_163A robot configuration. Lengths in mm, angles in degrees.
+# Angle convention: deg = ref_deg + sign * (ticks - ref_tick) * 360/4096
+# Every joint reads theta = 0 at ref_tick 2048:
+#   yaw facing the paper centerline, upper arm horizontal,
+#   forearm in line with the upper arm, wrist clevis in line with the forearm.
+
+serial:
+  port: /dev/tty.usbserial-FT3FSNHY   # U2D2 adapter
+  baud: 1000000                       # bus baud rate (all servos)
+  protocol: 2.0                       # Dynamixel protocol version
+
+motion:
+  profile_velocity: 20                # RAM, set on torque_on; 0.229 rpm/unit (20 ~ 4.6 rpm)
+  profile_accel: 10                   # RAM, set on torque_on; 214.6 rev/min^2 per unit
+
+joints:
+  yaw:
+    ids: [1]                          # base yaw servo
+    ref_tick: 2048                    # ticks at the reference pose
+    ref_deg: 1.2588                   # joint angle at ref_tick
+    sign: 1                           # +1/-1, set by sign_check.py (positive = turn left, seen from above)
+    min_deg: -70                      # software lower limit (placeholder)
+    max_deg: 70                       # software upper limit (placeholder)
+    p_gain: 2400                       # Position P Gain (84), RAM, written at torque_on
+    d_gain: 0                         # Position D Gain (80); Position I Gain is always forced to 0
+    pwm_limit_pct: 50                 # PWM Limit (36, EEPROM), % of full; written at connect only if it differs
+    friction_pct: 3                    # host compensation (% PWM per servo): Coulomb friction feedforward
+    kv_pct_per_dps: 0.18               # velocity feedforward, % PWM per deg/s of commanded joint velocity
+    ki_per_s: 5.0                      # host integrator gain: I += ki * err * dt (1/s)
+    i_clamp_ticks: 30                  # integrator limit, ticks (converted to deg)
+    i_deadband_ticks: 1                # integrator frozen while |err| < this, ticks
+  shoulder:
+    ids: [2, 3]                       # dual shoulder; ID3 reverse mode + matched homing offset, same goal to both
+    ref_tick: 2048                    # ticks at the reference pose (upper arm horizontal)
+    ref_deg: -0.7157                  # joint angle at ref_tick
+    sign: -1                           # +1/-1, set by sign_check.py (positive = raise upper arm)
+    min_deg: -2                       # software lower limit (placeholder)
+    max_deg: 100                      # software upper limit (placeholder)
+    p_gain: 2400                       # Position P Gain (84), RAM, written at torque_on to ID2 and ID3
+    d_gain: 0                         # Position D Gain (80); Position I Gain is always forced to 0
+    pwm_limit_pct: 50                 # PWM Limit (36, EEPROM), % of full, ID2 and ID3; written at connect only if it differs
+    friction_pct: 5.5                  # host compensation (% PWM per servo): Coulomb friction feedforward
+    kv_pct_per_dps: 0.12               # velocity feedforward, % PWM per deg/s of commanded joint velocity
+    ki_per_s: 5.0                      # host integrator gain: I += ki * err * dt (1/s)
+    i_clamp_ticks: 30                  # integrator limit, ticks (converted to deg)
+    i_deadband_ticks: 1                # integrator frozen while |err| < this, ticks
+  elbow:
+    ids: [4]                          # elbow servo
+    ref_tick: 2048                    # ticks at the reference pose (forearm in line with upper arm)
+    ref_deg: 1.4505                   # joint angle at ref_tick
+    sign: 1                           # +1/-1, set by sign_check.py (positive = CCW seen from robot's right)
+    min_deg: -160                     # software lower limit (placeholder)
+    max_deg: 0                        # software upper limit (placeholder)
+    p_gain: 2400                       # Position P Gain (84), RAM, written at torque_on
+    d_gain: 0                        # Position D Gain (80); Position I Gain is always forced to 0
+    pwm_limit_pct: 50                 # PWM Limit (36, EEPROM), % of full; written at connect only if it differs
+    friction_pct: 5                    # host compensation (% PWM per servo): Coulomb friction feedforward
+    kv_pct_per_dps: 0.12               # velocity feedforward, % PWM per deg/s of commanded joint velocity
+    ki_per_s: 5.0                      # host integrator gain: I += ki * err * dt (1/s)
+    i_clamp_ticks: 30                  # integrator limit, ticks (converted to deg)
+    i_deadband_ticks: 1                # integrator frozen while |err| < this, ticks
+  wrist:
+    ids: [5]                          # wrist clevis servo
+    ref_tick: 2048                    # ticks at the reference pose (clevis in line with forearm)
+    ref_deg: 0                        # joint angle at ref_tick
+    sign: -1                           # +1/-1, set by sign_check.py (positive = CCW seen from robot's right)
+    min_deg: -30                      # software lower limit (placeholder)
+    max_deg: 120                      # software upper limit (placeholder)
+    p_gain: 850                       # Position P Gain (84), RAM, written at torque_on
+    d_gain: 0                         # Position D Gain (80); Position I Gain is always forced to 0
+    pwm_limit_pct: 50                 # PWM Limit (36, EEPROM), % of full; written at connect only if it differs
+    friction_pct: 1.5                  # host compensation (% PWM per servo): Coulomb friction feedforward
+    kv_pct_per_dps: 0.12               # velocity feedforward, % PWM per deg/s of commanded joint velocity
+    ki_per_s: 5.0                      # host integrator gain: I += ki * err * dt (1/s)
+    i_clamp_ticks: 30                  # integrator limit, ticks (converted to deg)
+    i_deadband_ticks: 1                # integrator frozen while |err| < this, ticks
+
+compensation:
+  v0_dps: 0.5                         # friction feedforward = friction * tanh(v_cmd / v0_dps), all joints (was 0.5)
+  # % PWM -> ticks for a joint: ticks = pct / (0.113 * p_gain / 128), then deg = ticks * 360/4096
+
+params:
+  # Motion and pen settings for every script (motion_tests.py, run_drawing.py, touch_off.py, robot/draw.py).
+  # A script changes them only through its OVERRIDES dict (printed at startup, kept in the log header).
+  # Heights are mm above the touch-off surface (paper.surface) at that point.
+  # --- heights ---
+  HOVER: 2                 # travel height (30 = highest that reaches the whole sheet from Y = 5 mm)
+  TRACE_HEIGHT: -2.5        # height strokes are traced at (measured on the robot; < 0 = pen pressure)
+  PEN_LEAN_MAX: 10          # deg; where a vertical pen would need the wrist past its limits (config or
+                            #   the servo's limit registers, minus 1 deg), the wrist stays at the limit
+                            #   and the pen leans instead (tip still on target), up to this; 0 = always vertical
+  POINT_HEIGHT: 0           # motion_tests ik_point: null = stay at HOVER; else descend to this and hold
+  # --- path speed ---
+  SPEED: 20                 #30  old: 25 mm/s along strokes
+  ACCEL: 200                #400  mm/s^2 along strokes (USE_RAMPS)
+  LAT_ACCEL: 100             #300 mm/s^2 sideways: speed <= sqrt(LAT_ACCEL * R) on curves of radius R
+  CORNER_DEG: 20            # old corner rule (USE_CORNER_SPEED false): strokes stop and restart at turns sharper
+                            #   than this (USE_RAMPS); also the corner test of USE_ROTATE_START
+  USE_CORNER_SPEED: true    # true: corner speed from the turn angle (junction deviation, CORNER_DEV_MM), full stop
+                            #   only above STOP_DEG; false: the old CORNER_DEG stop rule
+  CORNER_DEV_MM: 0.15       # junction deviation: corner speed^2 = ACCEL * CORNER_DEV_MM * c / (1 - c), c = cos(turn/2)
+  STOP_DEG: 100             # USE_CORNER_SPEED: strokes come to a full stop only at turns sharper than this
+  TRAVEL_SPEED: 150          # mm/s, straight line at HOVER between strokes (run_drawing)
+  TRAVEL_ACCEL: 1000         # mm/s^2
+  # --- strokes ---
+  USE_RAMPS: true           # trapezoidal / curvature-limited timing (false = constant SPEED)
+  USE_SETTLE: false          # after a stroke (no leads): hold the last point until settled, then lift
+  SETTLE_MM: 0.5            # settled = measured tip within this of the commanded tip, paper XY
+  SETTLE_TIMEOUT: 0.5       # s, give up settling after this
+  USE_LEAD: true            # lead-in / lead-out around each stroke (replaces settle; implies ramps)
+  LEAD_IN_MM: 2.5           # mm of lead-in before the start, descending LEAD_DZ (full speed at touchdown
+                            #   needs >= SPEED^2/(2*ACCEL))
+  LEAD_OUT_MM: 0.3          # mm of lead-out along the final tangent while rising LEAD_DZ; 0 = lift straight up
+  LEAD_MM: null             # alias: a number sets both LEAD_IN_MM and LEAD_OUT_MM (null = use those two)
+  LEAD_DZ: 2.5                # mm above TRACE_HEIGHT at the outer end of each lead
+  PRE_DESCEND_HOLD: 0.05     # s held at HOVER above each stroke start before descending (run_drawing)
+  DOT_HOLD: 0.2             # s held at TRACE_HEIGHT for a one-point stroke
+  MAX_STROKE_MM: 0          # > 0: run_drawing splits longer strokes into about equal pieces (0 = off)
+  USE_ROTATE_START: true    # run_drawing: closed strokes start where every joint is moving (same path and
+                            #   direction, stroke order unchanged; open strokes never touched)
+  CLOSED_TOL_MM: 0.5        # a stroke is closed if its first and last points are this close
+  ROTATE_WINDOW_MM: 2.0     # the chosen start keeps every joint moving for this much path
+  ROTATE_CORNER_MM: 3       # no start within this much path of a corner (direction change > CORNER_DEG); if
+                            #   that leaves nothing, the middle of the longest corner-free stretch
+  HOP_PAUSE: 0.3            # s paused at LEAD_DZ above the trace height between pieces of a split stroke
+  HOP_MOVE_TIME: 0.3        # s for the short lift / descent of that hop (no leads)
+  # --- joint-space and vertical move times ---
+  MOVE_TIME: 4              # s for joint-space moves (approach, unpark, park)
+  RISE_TIME: 2.0            # s, Cartesian rise to HOVER before any approach
+  DESCEND_TIME: 0.15         # s, Cartesian descent HOVER -> stroke start height
+  LIFT_TIME: 0.1            # s, Cartesian lift stroke end -> HOVER
+  MAX_RISE_BLEND: 10        # deg; abort if the start pose is this far from the pen-vertical IK pose
+  # --- streaming ---
+  SMOOTH_MS: 0              # > 0: time-based profile, each goal ramps over this many ms; 0: off
+  SEG_MM: 0                 # 0: stream IK every loop; > 0: one waypoint per SEG_MM of path (motion_tests)
+  MAX_LOOP_HZ: 100          # cap on the loop rate
+  REPORT_PERIOD: 1.0        # s between status prints
+  LOG: true                 # record every loop to data/*.csv
+  # --- host compensation (streaming only), per-joint values under joints ---
+  USE_FF_FRIC: true         # friction feedforward  friction * tanh(v_cmd / v0_dps)
+  USE_FF_VEL: true          # velocity feedforward  kv * v_cmd
+  USE_I: true               # host integrator on cmd - meas
+  USE_FRIC_FADE: true       # friction term faded to 0 at each joint's planned velocity reversals (and back to
+                            #   full over FRIC_FADE_S); false = fade always 1
+  FRIC_FADE_S: 0.15         # s from a reversal to the full friction term
+  FRIC_SCALE: 1           # friction term multiplied by this (with or without the fade)
+  REV_MIN_DPS: 0.3          # deg/s: a sign change counts as a reversal only if |v| exceeds this within
+                            #   FRIC_FADE_S before AND after it (a joint that is barely moving is left alone)
+  # --- rest pose, unpark, park (rest_pose_ticks, park_shoulder_ticks, home_hover below) ---
+  PARK_AT_END: true         # park at the end and on Ctrl+C / error when safe
+  REST_TOL: 10              # deg: every joint within this of rest -> staged unpark
+  CLEAR_MM: 15              # pen tip and wrist axis stay this far above the surface (unpark b, park b)
+  CLEAR_SAMPLES: 120        # samples along each clearance-checked move
+  UNPARK_LIFT_DEG: 25       # shoulder raised alone by this first (and "above rest" for parking)
+  UNPARK_LIFT_TIME: 2.0     # s, shoulder-alone lift / lower
+  PARK_HOLD: 0.5            # s held at the park pose before torque off
+  UNPARK_MODE: cartesian    # unpark / park: cartesian = pen tip planned in space (XY straight to the target,
+                            #   height to HOVER early and held, pen tilt eased to vertical; IK every step,
+                            #   all joints together); combined = one joint move (shoulder leading by
+                            #   UNPARK_LEAD); staged = shoulder alone first / last. A mode that fails its
+                            #   check falls back to the next one.
+  UNPARK_RISE_FRAC: 0.3     # cartesian: the tip reaches HOVER by this fraction of the path (park: leaves it)
+  UNPARK_LIFT_MM: 5         # cartesian: the tip first rises this far above its rest height (absorbs the
+                            #   shoulder lag when the arm starts lifting), then eases to HOVER
+  JOINT_SPEED_MAX: 60       # deg/s, cartesian unpark / park: fastest joint speed allowed
+  JOINT_ACCEL_MAX: 120      # deg/s^2, and acceleration (the tip also stays within TRAVEL_SPEED / _ACCEL)
+  UNPARK_LEAD: 0.15         # fraction of that move the shoulder starts before (unpark) / ends after
+                            #   (park) the other joints; 0 = all start together (dips to 11 mm on some targets)
+
+rest_pose_ticks:                      # arm lying on the table at rest (ID2 and ID3 share the shoulder value);
+  yaw: 2048                           #   converted with the driver's ticks_to_deg wherever angles are needed
+  shoulder: 2048
+  elbow: 1891
+  wrist: 1147
+park_shoulder_ticks: 2038             # park: ~1.6 deg above rest (sign -1: raising = fewer ticks); sags ~6 ticks lower
+home_hover: [140, 108]                # paper point (mm) unpark goes to / park starts from, at HOVER (IK)
+
+links:
+  L2: 180                             # shoulder axis to elbow axis
+  L3: 180                             # elbow axis to wrist axis
+  a4: 24.5317                         # wrist axis to pen, along the forearm direction
+  d5: 64.5                            # wrist axis to pen tip, along the pen (downward when vertical)
+
+paper:
+  # Paper frame (matches the printed calibration grid sheet), mm:
+  #   origin = paper's near-left corner (against the L-stops, seen from the robot)
+  #   X along the long edge (long_mm) to the robot's right, Y along the short edge (short_mm) away from it
+  #   paper -> base: x0 = near_edge_x + Y,  y0 = left_edge_y - X,  z0 = Z
+  # Sheet size: the origin stays at the near-left corner against the L-stops, long edge along X.
+  #   letter (default if these two are missing): long_mm 279.4, short_mm 215.9
+  #   9 x 12 in canvas sheet:                     long_mm 304.8, short_mm 228.6
+  long_mm: 304.8                      #canvas: 304.8, letter: 279.4 sheet length along X (mm)
+  short_mm: 228.6                     #canvas: 228.6, letter: 215.9 sheet length along Y (mm)
+  near_edge_x: 96.6596                # base x of the paper's near edge (Y = 0)
+  left_edge_y: 138.259                # base y of the paper's left edge (X = 0)
+  Z: -67.0209                         # paper surface height in the base frame (shoulder axis = 0)
+  surface:
+    model: quadratic                      # touch_off.py, z = a + b*X + c*Y + d*X^2 + e*Y^2 + f*X*Y
+    coeffs: [-63.053823, -0.021033131, -0.0015604687, 6.683912e-05, 8.1028646e-05, 1.4960937e-05]   # base-frame z (mm), X/Y paper frame (mm)
+    fitted_on: measured
+    date: '2026-11-26 19:59'
+
+portrait:
+  target_min: null                       # drawing time cap (min) for traced portraits (drawing_to_strokes, ai_portrait,
+                                      #   live_demo); null = no limit (nothing trimmed). A script changes it only
+                                      #   through its own TARGET_MIN override (set to "config" = use this value)
